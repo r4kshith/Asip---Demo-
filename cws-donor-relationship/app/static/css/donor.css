@@ -1,0 +1,148 @@
+/* Donor / Organisation profile + timeline styles */
+
+.profile-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile-identity{ display: flex; gap: 16px; align-items: center; }
+
+.avatar-circle{
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: var(--forest-800);
+  color: var(--sand-50);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.profile-identity h1{ margin-bottom: 4px; }
+
+.profile-meta{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.84rem;
+  color: var(--ink-500);
+}
+.profile-meta span{ display: inline-flex; align-items: center; gap: 5px; }
+
+.profile-actions{ display: flex; gap: 8px; flex-shrink: 0; }
+
+.summary-cards{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.summary-card{
+  background: #fff;
+  border: 1px solid var(--sand-300);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.summary-card .label{ font-size: 0.72rem; color: var(--ink-500); font-weight: 600; margin-bottom: 4px; }
+.summary-card .value{ font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--forest-900); }
+
+/* ---- Suggested next step ---- */
+
+.suggestion-card{
+  background: linear-gradient(135deg, var(--forest-800), var(--forest-900));
+  color: var(--sand-50);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin: 20px 0;
+}
+.suggestion-card .kicker{
+  font-size: 0.72rem;
+  color: var(--ochre-500);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.suggestion-card h3{ color: #fff; font-size: 1.15rem; margin-bottom: 8px; }
+.suggestion-card p.reason{ color: var(--sand-200); font-size: 0.88rem; margin-bottom: 16px; }
+.suggestion-card .suggestion-actions{ display: flex; gap: 8px; flex-wrap: wrap; }
+.suggestion-card .btn-outline{ background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.28); color: var(--sand-50); }
+.suggestion-card .btn-outline:hover{ background: rgba(255,255,255,0.14); border-color: #fff; color: #fff; }
+.suggestion-note{
+  font-size: 0.72rem;
+  color: var(--sand-300);
+  margin-top: 14px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.suggestion-secondary{
+  border: 1px dashed var(--sand-300);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  color: var(--ink-700);
+}
+
+/* ---- Timeline ---- */
+
+.timeline{
+  position: relative;
+  padding-left: 28px;
+  margin-top: 8px;
+}
+.timeline::before{
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--sand-300);
+}
+.timeline-item{
+  position: relative;
+  padding-bottom: 20px;
+}
+.timeline-item:last-child{ padding-bottom: 0; }
+.timeline-dot{
+  position: absolute;
+  left: -28px;
+  top: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--forest-700);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem;
+  color: var(--forest-700);
+}
+.timeline-item.kind-donation .timeline-dot{ border-color: var(--ochre-500); color: var(--ochre-600); }
+.timeline-item.kind-event .timeline-dot{ border-color: var(--status-new); color: var(--status-new); }
+.timeline-item.kind-campaign .timeline-dot{ border-color: var(--status-prospect); color: var(--status-prospect); }
+.timeline-item.kind-communication .timeline-dot{ border-color: var(--ink-300); color: var(--ink-500); }
+.timeline-item.kind-interaction .timeline-dot{ border-color: var(--forest-700); color: var(--forest-700); }
+.timeline-item.kind-grant .timeline-dot{ border-color: var(--rust-500); color: var(--rust-500); }
+.timeline-item.kind-acquisition .timeline-dot{ background: var(--forest-800); border-color: var(--forest-800); color: #fff; }
+
+.timeline-content{
+  background: #fff;
+  border: 1px solid var(--sand-300);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.timeline-content .t-date{
+  font-size: 0.72rem;
+  color: var(--ink-500);
+  font-family: var(--font-mono);
+  margin-bottom: 3px;
+}
+.timeline-content .t-title{ font-weight: 600; font-size: 0.9rem; color: var(--ink-900); }
+.timeline-content .t-detail{ font-size: 0.82rem; color: var(--ink-500); margin-top: 3px; }
+
+/* Interest chips on donor profile */
+.interest-chip-row{ display: flex; flex-wrap: wrap; gap: 6px; }

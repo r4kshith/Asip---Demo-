@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Centre for Wildlife Studies</div>
+    <h1>Donor relationship overview</h1>
+    <p class="muted">A snapshot of individuals, organisations, and what needs a fundraiser's attention.</p>
+  </div>
+</div>
+
+<div class="flow-strip">
+  <span class="step">Scattered records</span><span class="arrow">&rarr;</span>
+  <span class="step">Unified profile</span><span class="arrow">&rarr;</span>
+  <span class="step">Relationship timeline</span><span class="arrow">&rarr;</span>
+  <span class="step">Context</span><span class="arrow">&rarr;</span>
+  <span class="step">Suggested next step</span><span class="arrow">&rarr;</span>
+  <span class="step">Human fundraiser decision</span>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card accent-forest">
+    <div class="label">Individual donors</div>
+    <div class="value">{{ individual_count }}</div>
+  </div>
+  <div class="stat-card accent-ochre">
+    <div class="label">Organisations</div>
+    <div class="value">{{ organisation_count }}</div>
+  </div>
+  <div class="stat-card accent-forest">
+    <div class="label">Total donations recorded</div>
+    <div class="value">{{ total_donations | inr }}</div>
+  </div>
+  <div class="stat-card accent-rust">
+    <div class="label">Follow-ups due (next {{ window_days }} days)</div>
+    <div class="value">{{ followups_due }}</div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <div>
+    <div class="card">
+      <div class="card-title">Recent activity <a href="{{ url_for('followups.index') }}" class="small">View follow-ups</a></div>
+      {% for item in recent_activity %}
+        <div class="activity-item">
+          <span class="dot"></span>
+          <div>
+            {{ item.text }}
+            <span class="date">{{ item.date | fdate }}</span>
+          </div>
+        </div>
+      {% else %}
+        <p class="muted small">No recent activity recorded.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recent donations <a href="{{ url_for('donors.index') }}" class="small">View donors</a></div>
+      {% for d in recent_donations %}
+        <div class="recent-donation-row">
+          <span>
+            {% if d.individual_donor %}
+              <a href="{{ url_for('donors.profile', donor_id=d.individual_donor.id) }}">{{ d.individual_donor.full_name }}</a>
+            {% elif d.organisation %}
+              <a href="{{ url_for('organisations.profile', org_id=d.organisation.id) }}">{{ d.organisation.name }}</a>
+            {% else %}Unknown{% endif %}
+            <span class="muted"> &middot; {{ d.donation_date | fdate }}</span>
+          </span>
+          <span class="amount">{{ d.amount | inr }}</span>
+        </div>
+      {% else %}
+        <p class="muted small">No donations recorded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-title">Upcoming deadlines</div>
+      {% for g in upcoming_deadlines %}
+        <div class="deadline-row">
+          <span>
+            <a href="{{ url_for('organisations.profile', org_id=g.organisation_id) }}">{{ g.grant_name }}</a>
+            <span class="muted d-block small">{{ g.organisation.name }}</span>
+          </span>
+          <span class="badge badge-priority-high">{{ g.reporting_deadline | fdate }}</span>
+        </div>
+      {% else %}
+        <p class="muted small">No reporting deadlines in this window.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quick links</div>
+      <p class="small"><a href="{{ url_for('donors.create') }}"><i class="bi bi-person-plus"></i> Add individual donor</a></p>
+      <p class="small"><a href="{{ url_for('organisations.create') }}"><i class="bi bi-building-add"></i> Add organisation</a></p>
+      <p class="small"><a href="{{ url_for('interactions.create') }}"><i class="bi bi-journal-plus"></i> Log an interaction</a></p>
+      <p class="small"><a href="{{ url_for('assistant.call_notes') }}"><i class="bi bi-mic"></i> Analyse call notes</a></p>
+      <p class="small" style="margin-bottom:0;"><a href="{{ url_for('assistant.index') }}"><i class="bi bi-stars"></i> Ask the fundraising assistant</a></p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

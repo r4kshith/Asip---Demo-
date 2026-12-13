@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block topbar_title %}Campaigns{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Campaigns</h1><p class="muted">{{ campaigns|length }} campaigns on record.</p></div></div>
+
+<div class="grid grid-3">
+  {% for c in campaigns %}
+    <a href="{{ url_for('campaigns.detail', campaign_id=c.id) }}" class="card" style="display:block;">
+      <div class="card-title">{{ c.name }}</div>
+      <p class="small muted">{{ c.campaign_type }}</p>
+      <p class="small">{{ c.start_date | fdate }} &ndash; {{ c.end_date | fdate }}</p>
+      <p class="small"><strong>{{ c.total_raised | inr }}</strong> raised</p>
+      <p class="small muted">{{ c.engagements.count() }} engagement(s)</p>
+    </a>
+  {% else %}
+    <div class="empty-state">No campaigns recorded.</div>
+  {% endfor %}
+</div>
+{% endblock %}

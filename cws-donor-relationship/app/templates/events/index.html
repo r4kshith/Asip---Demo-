@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block topbar_title %}Events{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Events</h1><p class="muted">{{ events|length }} events on record.</p></div></div>
+
+<div class="grid grid-3">
+  {% for e in events %}
+    <a href="{{ url_for('events.detail', event_id=e.id) }}" class="card" style="display:block;">
+      <div class="card-title">{{ e.name }}</div>
+      <p class="small muted">{{ e.event_type }} &middot; {{ e.location }}</p>
+      <p class="small">{{ e.event_date | fdate }}</p>
+      <p class="small muted">{{ e.attendances.count() }} attendee(s)</p>
+    </a>
+  {% else %}
+    <div class="empty-state">No events recorded.</div>
+  {% endfor %}
+</div>
+{% endblock %}

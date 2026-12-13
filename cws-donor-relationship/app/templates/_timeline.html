@@ -1,0 +1,18 @@
+{# Reusable relationship timeline component. Expects `timeline` (list of dicts from timeline_service). #}
+<div class="timeline">
+  {% for item in timeline %}
+    <div class="timeline-item kind-{{ item.kind }}">
+      <div class="timeline-dot"><i class="bi {{ item.icon }}"></i></div>
+      <div class="timeline-content">
+        <div class="t-date">{{ item.date | fdate }}</div>
+        <div class="t-title">{{ item.title }}</div>
+        {% if item.detail %}<div class="t-detail">{{ item.detail }}</div>{% endif %}
+        {% if item.extra and item.extra.next_step %}
+          <div class="t-detail"><i class="bi bi-arrow-right-short"></i> Next step: {{ item.extra.next_step }}</div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted small">No relationship history recorded yet.</p>
+  {% endfor %}
+</div>

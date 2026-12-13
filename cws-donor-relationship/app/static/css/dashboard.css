@@ -1,0 +1,88 @@
+/* Dashboard-specific styles */
+
+.stat-cards{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card{
+  background: #fff;
+  border: 1px solid var(--sand-300);
+  border-left: 3px solid var(--forest-700);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card.accent-ochre{ border-left-color: var(--ochre-500); }
+.stat-card.accent-forest{ border-left-color: var(--forest-700); }
+.stat-card.accent-rust{ border-left-color: var(--rust-500); }
+.stat-card.accent-muted{ border-left-color: var(--ink-300); }
+
+.stat-card .label{
+  font-size: 0.74rem;
+  color: var(--ink-500);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.stat-card .value{
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--forest-900);
+}
+
+.dashboard-grid{
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 18px;
+}
+
+.activity-item{
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sand-200);
+  font-size: 0.86rem;
+}
+.activity-item:last-child{ border-bottom: none; }
+.activity-item .dot{
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ochre-500);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+.activity-item .date{
+  font-size: 0.72rem;
+  color: var(--ink-500);
+  display: block;
+  margin-top: 2px;
+}
+
+.deadline-row{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sand-200);
+  font-size: 0.86rem;
+}
+.deadline-row:last-child{ border-bottom: none; }
+
+.recent-donation-row{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--sand-200);
+  font-size: 0.86rem;
+}
+.recent-donation-row:last-child{ border-bottom: none; }
+.recent-donation-row .amount{
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--forest-800);
+}

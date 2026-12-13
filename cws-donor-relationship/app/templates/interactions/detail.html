@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Interaction{% endblock %}
+{% block topbar_title %}Interaction detail{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ interaction.interaction_type }} - {{ interaction.interaction_date | fdate }}</h1></div></div>
+<div class="card" style="max-width:640px;">
+  <p><strong>With:</strong>
+    {% if interaction.individual_donor %}
+      <a href="{{ url_for('donors.profile', donor_id=interaction.individual_donor.id) }}">{{ interaction.individual_donor.full_name }}</a>
+    {% elif interaction.organisation %}
+      <a href="{{ url_for('organisations.profile', org_id=interaction.organisation.id) }}">{{ interaction.organisation.name }}</a>
+    {% else %}Unknown{% endif %}
+  </p>
+  <p><strong>Summary:</strong> {{ interaction.summary or '-' }}</p>
+  <p><strong>Notes:</strong> {{ interaction.notes or '-' }}</p>
+  <p><strong>Next step:</strong> {{ interaction.next_step or '-' }}</p>
+  <p><strong>Follow-up date:</strong> {{ interaction.follow_up_date | fdate if interaction.follow_up_date else '-' }}</p>
+</div>
+{% endblock %}

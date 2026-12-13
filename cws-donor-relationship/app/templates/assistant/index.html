@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}AI Fundraising Assistant{% endblock %}
+{% block topbar_title %}AI Fundraising Assistant{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>CWS Fundraising Assistant</h1>
+    <p class="muted">Ask about a donor, an organisation, or what needs attention. Answers are grounded in the relationship records below -- never sent automatically to a donor.</p>
+  </div>
+  <a href="{{ url_for('assistant.call_notes') }}" class="btn btn-outline"><i class="bi bi-mic"></i> Analyse call notes instead</a>
+</div>
+
+<div class="card" style="max-width:720px;">
+  <form method="post" action="{{ url_for('assistant.ask') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="question">Your question</label>
+      <input type="text" id="question" name="question" placeholder="e.g. Summarise Ananya Sharma's relationship with CWS."
+             value="{{ question or '' }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Ask</button>
+  </form>
+
+  <p class="small muted" style="margin-top:16px;">Try asking:</p>
+  <div class="interest-chip-row">
+    {% for q in sample_questions %}
+      <form method="post" action="{{ url_for('assistant.ask') }}" style="display:inline;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="question" value="{{ q }}">
+        <button type="submit" class="pill" style="border:none;cursor:pointer;">{{ q }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+
+{% if answer %}
+<div class="suggestion-card" style="margin-top:20px;">
+  <div class="kicker">ASSISTANT RESPONSE</div>
+  <p class="reason" style="color:var(--sand-50); font-size:0.95rem;">{{ answer }}</p>
+  {% if related_donor %}
+    <a href="{{ url_for('donors.profile', donor_id=related_donor.id) }}" class="btn btn-outline btn-sm">
+      <i class="bi bi-person"></i> View {{ related_donor.full_name }}'s profile
+    </a>
+  {% elif related_org %}
+    <a href="{{ url_for('organisations.profile', org_id=related_org.id) }}" class="btn btn-outline btn-sm">
+      <i class="bi bi-building"></i> View {{ related_org.name }}'s profile
+    </a>
+  {% endif %}
+  <div class="suggestion-note">
+    <i class="bi bi-info-circle"></i>
+    <span>Rule-based response for this prototype. See app/services/ai_service.py to connect a real AI model.</span>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

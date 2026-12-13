@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Organisations{% endblock %}
+{% block topbar_title %}Organisations{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Organisations</h1>
+    <p class="muted">{{ organisations|length }} organisation{{ 's' if organisations|length != 1 }} matching your filters.</p>
+  </div>
+  <a href="{{ url_for('organisations.create') }}" class="btn btn-primary"><i class="bi bi-building-add"></i> Add organisation</a>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="form-group">
+    <label>Search</label>
+    <input type="search" name="q" value="{{ search }}" placeholder="Organisation name">
+  </div>
+  <div class="form-group">
+    <label>Type</label>
+    <select name="type">
+      <option value="">All types</option>
+      {% for t in org_types %}
+        <option value="{{ t }}" {{ 'selected' if selected_type == t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Relationship status</label>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if selected_status == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-funnel"></i> Filter</button>
+  <a href="{{ url_for('organisations.index') }}" class="btn btn-outline btn-sm">Reset</a>
+</form>
+
+<div class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>Organisation</th>
+        <th>Type</th>
+        <th>Total funding</th>
+        <th>Active grants</th>
+        <th>Last interaction</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in organisations %}
+        <tr onclick="location.href='{{ url_for('organisations.profile', org_id=o.id) }}'" style="cursor:pointer;">
+          <td>
+            <a href="{{ url_for('organisations.profile', org_id=o.id) }}"><strong>{{ o.name }}</strong></a>
+            <div class="muted small">{{ o.city or '' }}</div>
+          </td>
+          <td class="small">{{ o.organisation_type }}</td>
+          <td>{{ o.total_funding | inr }}</td>
+          <td>{{ o.active_grants|length }}</td>
+          <td class="small muted">
+            {% if o.last_contact %}
+              {{ (o.last_contact.communication_date if o.last_contact.__tablename__ == 'communication' else o.last_contact.interaction_date) | time_ago }}
+            {% else %}No activity yet{% endif %}
+          </td>
+          <td><span class="badge badge-status-{{ o.relationship_status|lower|replace(' ', '') }}">{{ o.relationship_status }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6"><div class="empty-state">No organisations match these filters.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

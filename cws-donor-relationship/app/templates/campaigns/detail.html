@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block topbar_title %}Campaign{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">{{ campaign.campaign_type }}</div>
+    <h1>{{ campaign.name }}</h1>
+    <p class="muted">{{ campaign.start_date | fdate }} &ndash; {{ campaign.end_date | fdate }}</p>
+  </div>
+</div>
+
+<div class="summary-cards">
+  <div class="summary-card"><div class="label">Total raised</div><div class="value">{{ campaign.total_raised | inr }}</div></div>
+  <div class="summary-card"><div class="label">Donations</div><div class="value">{{ donations|length }}</div></div>
+  <div class="summary-card"><div class="label">Engagements</div><div class="value">{{ engagements|length }}</div></div>
+  <div class="summary-card"><div class="label">Engaged donors</div><div class="value">{{ engagements|map(attribute='individual_donor_id')|unique|list|length }}</div></div>
+</div>
+
+<div class="card"><p>{{ campaign.description }}</p></div>
+
+<div class="section-label">ENGAGED DONORS</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Donor</th><th>Type</th><th>Date</th><th>Opened</th><th>Clicked</th></tr></thead>
+    <tbody>
+    {% for e in engagements|sort(attribute='engagement_date', reverse=true) %}
+      <tr>
+        <td><a href="{{ url_for('donors.profile', donor_id=e.individual_donor_id) }}">{{ e.individual_donor.full_name }}</a></td>
+        <td class="small">{{ e.engagement_type }}</td>
+        <td class="small">{{ e.engagement_date | fdate }}</td>
+        <td>{% if e.email_opened %}<i class="bi bi-check-circle"></i>{% else %}-{% endif %}</td>
+        <td>{% if e.email_clicked %}<i class="bi bi-check-circle"></i>{% else %}-{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5"><div class="empty-state">No engagement recorded.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-label">DONATIONS ATTRIBUTED TO THIS CAMPAIGN</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Donor</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for d in donations|sort(attribute='donation_date', reverse=true) %}
+      <tr>
+        <td>
+          {% if d.individual_donor %}<a href="{{ url_for('donors.profile', donor_id=d.individual_donor.id) }}">{{ d.individual_donor.full_name }}</a>
+          {% elif d.organisation %}<a href="{{ url_for('organisations.profile', org_id=d.organisation.id) }}">{{ d.organisation.name }}</a>
+          {% else %}Unknown{% endif %}
+        </td>
+        <td>{{ d.amount | inr }}</td>
+        <td class="small">{{ d.donation_date | fdate }}</td>
+        <td class="small">{{ d.status }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4"><div class="empty-state">No donations attributed to this campaign.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ event.name }}{% endblock %}
+{% block topbar_title %}Event{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">{{ event.event_type }} &middot; {{ event.location }}</div>
+    <h1>{{ event.name }}</h1>
+    <p class="muted">{{ event.event_date | fdate }}</p>
+  </div>
+</div>
+
+<div class="card"><p>{{ event.description }}</p></div>
+
+<div class="section-label">REGISTERED / ATTENDED</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Contact</th><th>Type</th><th>Status</th><th>Registered</th></tr></thead>
+    <tbody>
+    {% for a in attendances|sort(attribute='registered_at', reverse=true) %}
+      <tr>
+        <td>
+          {% if a.individual_donor %}<a href="{{ url_for('donors.profile', donor_id=a.individual_donor.id) }}">{{ a.individual_donor.full_name }}</a>
+          {% elif a.organisation %}<a href="{{ url_for('organisations.profile', org_id=a.organisation.id) }}">{{ a.organisation.name }}</a>
+          {% else %}Unknown{% endif %}
+        </td>
+        <td class="small">{{ 'Individual' if a.individual_donor else 'Organisation' }}</td>
+        <td><span class="badge badge-status-{{ 'active' if a.attendance_status == 'Attended' else 'new' }}">{{ a.attendance_status }}</span></td>
+        <td class="small">{{ a.registered_at | fdate }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4"><div class="empty-state">No attendance recorded.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

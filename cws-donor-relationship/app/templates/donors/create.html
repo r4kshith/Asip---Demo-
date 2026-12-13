@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Add donor{% endblock %}
+{% block topbar_title %}Add individual donor{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Add individual donor</h1>
+    <p class="muted">Create a new donor record. This is a prototype -- use sample data only.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="first_name">First name</label>
+        <input type="text" id="first_name" name="first_name" value="{{ form.get('first_name','') }}" required>
+      </div>
+      <div class="form-group">
+        <label for="last_name">Last name</label>
+        <input type="text" id="last_name" name="last_name" value="{{ form.get('last_name','') }}" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ form.get('email','') }}">
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" name="phone" value="{{ form.get('phone','') }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" value="{{ form.get('city','') }}">
+      </div>
+      <div class="form-group">
+        <label for="relationship_status">Relationship status</label>
+        <select id="relationship_status" name="relationship_status">
+          {% for s in ["New", "Active", "Lapsed", "Major Donor", "Prospect"] %}
+            <option value="{{ s }}" {{ 'selected' if form.get('relationship_status') == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="acquisition_source">Acquisition source</label>
+        <input type="text" id="acquisition_source" name="acquisition_source" placeholder="e.g. Instagram Campaign" value="{{ form.get('acquisition_source','') }}">
+      </div>
+      <div class="form-group">
+        <label for="acquisition_date">Acquisition date</label>
+        <input type="date" id="acquisition_date" name="acquisition_date">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Interests</label>
+      <div class="checkbox-grid">
+        {% for i in interests %}
+          <label class="checkbox-item"><input type="checkbox" name="interests" value="{{ i.id }}"> {{ i.name }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save donor</button>
+    <a href="{{ url_for('donors.index') }}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CWS Donor Relationship{% endblock %} | Centre for Wildlife Studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/donor.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark"><i class="bi bi-tree-fill"></i></span>
+      <div class="brand-text">
+        <span class="brand-name">CWS</span>
+        <span class="brand-sub">Donor Relationship</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard.index') }}" class="nav-link {{ 'is-active' if request.endpoint == 'dashboard.index' }}">
+        <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('donors.index') }}" class="nav-link {{ 'is-active' if request.blueprint == 'donors' }}">
+        <i class="bi bi-people"></i><span>Individuals</span>
+      </a>
+      <a href="{{ url_for('organisations.index') }}" class="nav-link {{ 'is-active' if request.blueprint == 'organisations' }}">
+        <i class="bi bi-building"></i><span>Organisations</span>
+      </a>
+      <a href="{{ url_for('followups.index') }}" class="nav-link {{ 'is-active' if request.blueprint == 'followups' }}">
+        <i class="bi bi-check2-square"></i><span>Follow-ups</span>
+      </a>
+      <a href="{{ url_for('campaigns.index') }}" class="nav-link {{ 'is-active' if request.blueprint == 'campaigns' }}">
+        <i class="bi bi-megaphone"></i><span>Campaigns</span>
+      </a>
+      <a href="{{ url_for('events.index') }}" class="nav-link {{ 'is-active' if request.blueprint == 'events' }}">
+        <i class="bi bi-calendar-event"></i><span>Events</span>
+      </a>
+      <a href="{{ url_for('assistant.index') }}" class="nav-link {{ 'is-active' if request.blueprint == 'assistant' }}">
+        <i class="bi bi-stars"></i><span>AI Assistant</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>Prototype &middot; dummy data only</p>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div class="topbar-title">{% block topbar_title %}{% endblock %}</div>
+      <a href="{{ url_for('interactions.create') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Log interaction
+      </a>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Follow-ups{% endblock %}
+{% block topbar_title %}Follow-ups{% endblock %}
+{% block content %}
+
+<div class="page-header"><div><h1>Follow-ups</h1><p class="muted">Suggested actions awaiting a fundraiser's decision.</p></div></div>
+
+{% macro action_row(a) %}
+  <tr>
+    <td>
+      {% if a.individual_donor %}<a href="{{ url_for('donors.profile', donor_id=a.individual_donor.id) }}">{{ a.individual_donor.full_name }}</a>
+      {% elif a.organisation %}<a href="{{ url_for('organisations.profile', org_id=a.organisation.id) }}">{{ a.organisation.name }}</a>
+      {% else %}Unknown{% endif %}
+    </td>
+    <td><strong>{{ a.action_type }}</strong><div class="muted small">{{ a.reason }}</div></td>
+    <td><span class="badge badge-priority-{{ a.priority|lower }}">{{ a.priority }}</span></td>
+    <td class="small">{{ a.due_date | fdate if a.due_date else '-' }}</td>
+    <td>
+      {% if a.status == "Pending" %}
+        <form method="post" action="{{ url_for('followups.complete', action_id=a.id) }}" style="display:inline;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ochre btn-sm"><i class="bi bi-check-lg"></i> Complete</button>
+        </form>
+        <form method="post" action="{{ url_for('followups.dismiss', action_id=a.id) }}" style="display:inline;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-x-lg"></i> Dismiss</button>
+        </form>
+      {% else %}
+        <span class="badge badge-status-{{ 'active' if a.status == 'Completed' else 'lapsed' }}">{{ a.status }}</span>
+      {% endif %}
+    </td>
+  </tr>
+{% endmacro %}
+
+<div class="section-label">OVERDUE</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Contact</th><th>Suggested action</th><th>Priority</th><th>Due date</th><th></th></tr></thead>
+    <tbody>
+      {% for a in overdue %}{{ action_row(a) }}{% else %}<tr><td colspan="5"><div class="empty-state">Nothing overdue.</div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-label">DUE TODAY</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Contact</th><th>Suggested action</th><th>Priority</th><th>Due date</th><th></th></tr></thead>
+    <tbody>
+      {% for a in due_today %}{{ action_row(a) }}{% else %}<tr><td colspan="5"><div class="empty-state">Nothing due today.</div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-label">UPCOMING</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Contact</th><th>Suggested action</th><th>Priority</th><th>Due date</th><th></th></tr></thead>
+    <tbody>
+      {% for a in upcoming %}{{ action_row(a) }}{% else %}<tr><td colspan="5"><div class="empty-state">No upcoming follow-ups.</div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="section-label">COMPLETED / DISMISSED</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Contact</th><th>Suggested action</th><th>Priority</th><th>Due date</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in completed %}{{ action_row(a) }}{% else %}<tr><td colspan="5"><div class="empty-state">No completed or dismissed items yet.</div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

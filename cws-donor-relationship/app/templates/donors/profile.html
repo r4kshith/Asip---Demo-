@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}{{ donor.full_name }}{% endblock %}
+{% block topbar_title %}Donor profile{% endblock %}
+{% block content %}
+
+<div class="profile-header">
+  <div class="profile-identity">
+    <div class="avatar-circle">{{ donor.first_name[0] }}{{ donor.last_name[0] }}</div>
+    <div>
+      <h1>{{ donor.full_name }}</h1>
+      <div class="profile-meta">
+        <span><i class="bi bi-envelope"></i> {{ donor.email or 'No email on file' }}</span>
+        <span><i class="bi bi-telephone"></i> {{ donor.phone or 'No phone on file' }}</span>
+        <span><i class="bi bi-geo-alt"></i> {{ donor.city or 'Unknown city' }}</span>
+        <span class="badge badge-status-{{ donor.relationship_status|lower|replace(' ', '') }}">{{ donor.relationship_status }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="profile-actions">
+    <a href="{{ url_for('interactions.create', donor_id=donor.id) }}" class="btn btn-ochre btn-sm"><i class="bi bi-journal-plus"></i> Log interaction</a>
+    <a href="{{ url_for('donors.edit', donor_id=donor.id) }}" class="btn btn-outline btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+  </div>
+</div>
+
+<div class="summary-cards">
+  <div class="summary-card">
+    <div class="label">Total donated</div>
+    <div class="value">{{ donor.total_donated | inr }}</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">Donations</div>
+    <div class="value">{{ donor.donations.count() }}</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">Last donation</div>
+    <div class="value" style="font-size:1rem;">{{ donor.last_donation.donation_date | fdate if donor.last_donation else 'None yet' }}</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">Last contact</div>
+    <div class="value" style="font-size:1rem;">
+      {% if donor.last_contact %}
+        {{ (donor.last_contact.communication_date if donor.last_contact.__tablename__ == 'communication' else donor.last_contact.interaction_date) | fdate }}
+      {% else %}No contact yet{% endif %}
+    </div>
+  </div>
+</div>
+
+{% set top = suggestions[0] %}
+<div class="suggestion-card">
+  <div class="kicker">SUGGESTED NEXT STEP</div>
+  <h3>{{ top[0] }}</h3>
+  <p class="reason">{{ top[1] }}</p>
+  <div class="suggestion-actions">
+    <form method="post" action="{{ url_for('donors.act_on_suggestion', donor_id=donor.id, action_type='review') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="title" value="{{ top[0] }}">
+      <input type="hidden" name="reason" value="{{ top[1] }}">
+      <input type="hidden" name="priority" value="{{ top[2] }}">
+      <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-eye"></i> Review</button>
+    </form>
+    <form method="post" action="{{ url_for('donors.act_on_suggestion', donor_id=donor.id, action_type='dismiss') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="title" value="{{ top[0] }}">
+      <input type="hidden" name="reason" value="{{ top[1] }}">
+      <input type="hidden" name="priority" value="{{ top[2] }}">
+      <button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-x-lg"></i> Dismiss</button>
+    </form>
+    <form method="post" action="{{ url_for('donors.act_on_suggestion', donor_id=donor.id, action_type='complete') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="title" value="{{ top[0] }}">
+      <input type="hidden" name="reason" value="{{ top[1] }}">
+      <input type="hidden" name="priority" value="{{ top[2] }}">
+      <button type="submit" class="btn btn-ochre btn-sm"><i class="bi bi-check-lg"></i> Mark Complete</button>
+    </form>
+  </div>
+  <div class="suggestion-note">
+    <i class="bi bi-info-circle"></i>
+    <span>This is a suggestion for a human fundraiser only. CWS never contacts a donor automatically.</span>
+  </div>
+</div>
+
+{% if suggestions|length > 1 %}
+  {% for s in suggestions[1:] %}
+    <div class="suggestion-secondary"><strong>{{ s[0] }}</strong> &mdash; {{ s[1] }}</div>
+  {% endfor %}
+{% endif %}
+
+<div class="two-col">
+  <div>
+    <div class="section-label">ABOUT &amp; RELATIONSHIP</div>
+    <div class="card">
+      <div class="grid grid-2">
+        <div>
+          <div class="label muted small">Acquisition source</div>
+          <p>{{ donor.acquisition_source or 'Unknown' }}</p>
+        </div>
+        <div>
+          <div class="label muted small">Acquisition date</div>
+          <p>{{ donor.acquisition_date | fdate }}</p>
+        </div>
+      </div>
+      <div class="label muted small">Interests</div>
+      <div class="interest-chip-row">
+        {% for i in donor.interests %}<span class="pill">{{ i.name }}</span>{% endfor %}
+        {% if not donor.interests %}<span class="muted small">No interests recorded</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="section-label">DONATIONS</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Date</th><th>Amount</th><th>Campaign</th><th>Source</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for d in donor.donations|sort(attribute='donation_date', reverse=true) %}
+          <tr>
+            <td class="small">{{ d.donation_date | fdate }}</td>
+            <td>{{ d.amount | inr }}</td>
+            <td class="small">{{ d.campaign.name if d.campaign else '-' }}</td>
+            <td class="small">{{ d.payment_source }}</td>
+            <td><span class="badge badge-status-{{ 'active' if d.status == 'Completed' else 'new' }}">{{ d.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5"><div class="empty-state">No donations recorded.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">CAMPAIGN ENGAGEMENT</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Campaign</th><th>Type</th><th>Date</th><th>Opened</th><th>Clicked</th></tr></thead>
+        <tbody>
+        {% for e in donor.campaign_engagements|sort(attribute='engagement_date', reverse=true) %}
+          <tr>
+            <td><a href="{{ url_for('campaigns.detail', campaign_id=e.campaign_id) }}">{{ e.campaign.name if e.campaign else '-' }}</a></td>
+            <td class="small">{{ e.engagement_type }}</td>
+            <td class="small">{{ e.engagement_date | fdate }}</td>
+            <td>{% if e.email_opened %}<i class="bi bi-check-circle" style="color:var(--forest-700);"></i>{% else %}-{% endif %}</td>
+            <td>{% if e.email_clicked %}<i class="bi bi-check-circle" style="color:var(--ochre-600);"></i>{% else %}-{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5"><div class="empty-state">No campaign engagement recorded.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">EVENTS ATTENDED</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Event</th><th>Status</th><th>Registered</th></tr></thead>
+        <tbody>
+        {% for a in donor.event_attendances|sort(attribute='registered_at', reverse=true) %}
+          <tr>
+            <td><a href="{{ url_for('events.detail', event_id=a.event_id) }}">{{ a.event.name if a.event else '-' }}</a></td>
+            <td><span class="badge badge-status-{{ 'active' if a.attendance_status == 'Attended' else 'new' }}">{{ a.attendance_status }}</span></td>
+            <td class="small">{{ a.registered_at | fdate }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3"><div class="empty-state">No event attendance recorded.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">COMMUNICATIONS</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Subject</th><th>Direction</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for c in donor.communications|sort(attribute='communication_date', reverse=true) %}
+          <tr>
+            <td class="small">{{ c.communication_date | fdate }}</td>
+            <td class="small">{{ c.communication_type }}</td>
+            <td>{{ c.subject or '-' }}</td>
+            <td class="small">{{ c.direction }}</td>
+            <td class="small">{{ c.status }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5"><div class="empty-state">No communications recorded.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">INTERACTIONS</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Summary</th><th>Next step</th></tr></thead>
+        <tbody>
+        {% for i in donor.interactions|sort(attribute='interaction_date', reverse=true) %}
+          <tr>
+            <td class="small">{{ i.interaction_date | fdate }}</td>
+            <td class="small">{{ i.interaction_type }}</td>
+            <td>{{ i.summary or '-' }}</td>
+            <td class="small">{{ i.next_step or '-' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4"><div class="empty-state">No interactions recorded.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if saved_actions %}
+    <div class="section-label">FUNDRAISER DECISIONS ON SUGGESTIONS</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Action</th><th>Status</th><th>Priority</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for a in saved_actions %}
+          <tr>
+            <td>{{ a.action_type }}</td>
+            <td><span class="badge badge-status-{{ 'active' if a.status == 'Completed' else ('lapsed' if a.status == 'Dismissed' else 'new') }}">{{ a.status }}</span></td>
+            <td><span class="badge badge-priority-{{ a.priority|lower }}">{{ a.priority }}</span></td>
+            <td class="small">{{ a.created_at | fdate }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="section-label">RELATIONSHIP TIMELINE</div>
+    <div class="card">
+      {% include "_timeline.html" %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}
