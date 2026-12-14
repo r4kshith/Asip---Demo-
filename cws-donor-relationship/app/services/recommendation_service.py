@@ -135,10 +135,11 @@ def recommend_for_organisation(org):
         ))
 
     if not suggestions:
+        interest = org.interests[0].name if org.interests else "conservation priorities"
         suggestions.append((
-            "No immediate action required.",
-            "No approaching deadlines or contact gaps currently warrant outreach.",
-            "Low",
+            f"Share an institutional impact update on {interest.lower()}.",
+            f"The organisation is interested in {interest.lower()}; review a recent programme update and choose a suitable contact before following up.",
+            "Medium",
         ))
 
     return suggestions

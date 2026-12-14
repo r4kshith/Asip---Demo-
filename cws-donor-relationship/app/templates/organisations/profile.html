@@ -45,6 +45,16 @@
   </div>
 </div>
 
+<section class="card org-about-card">
+  <div class="section-label">ABOUT AND RELATIONSHIP <span class="simulated-label">SIMULATED</span></div>
+  <div class="org-about-grid">
+    <div><span class="muted small">Acquisition source</span><strong>{{ org.acquisition_source or 'Not recorded' }}</strong></div>
+    <div><span class="muted small">Acquisition date</span><strong>{{ org.acquisition_date | fdate if org.acquisition_date else 'Not recorded' }}</strong></div>
+    <div><span class="muted small">Interests</span><div class="interest-chip-row">{% for interest in org.interests %}<span class="interest-chip">{{ interest.name }}</span>{% else %}<span class="muted">Not recorded</span>{% endfor %}</div></div>
+  </div>
+  <p class="simulated-note">Simulated entry, not established by the inventory.</p>
+</section>
+
 {% set top = suggestions[0] %}
 <div class="suggestion-card">
   <div class="kicker">SUGGESTED NEXT STEP</div>
@@ -100,7 +110,7 @@
       </table>
     </div>
 
-    <div class="section-label">GRANTS &amp; PROPOSAL / REPORTING DEADLINES</div>
+    <div class="section-label">GRANTS &amp; PROPOSAL / REPORTING DEADLINES <span class="simulated-label">SIMULATED</span></div>
     <div class="table-card">
       <table>
         <thead><tr><th>Grant</th><th>Amount</th><th>Status</th><th>Reporting deadline</th><th>Proposal deadline</th></tr></thead>
@@ -120,7 +130,7 @@
       </table>
     </div>
 
-    <div class="section-label">DONATIONS</div>
+    <div class="section-label">CONTRIBUTIONS <span class="simulated-label">SIMULATED</span></div>
     <div class="table-card">
       <table>
         <thead><tr><th>Date</th><th>Amount</th><th>Purpose</th><th>Status</th></tr></thead>
@@ -139,7 +149,7 @@
       </table>
     </div>
 
-    <div class="section-label">COMMUNICATIONS</div>
+    <div class="section-label">COMMUNICATIONS <span class="simulated-label">SIMULATED</span></div>
     <div class="table-card">
       <table>
         <thead><tr><th>Date</th><th>Type</th><th>Subject</th><th>Direction</th></tr></thead>
@@ -153,6 +163,25 @@
           </tr>
         {% else %}
           <tr><td colspan="4"><div class="empty-state">No communications recorded.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">CAMPAIGN ENGAGEMENT <span class="simulated-label">SIMULATED</span></div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Campaign</th><th>Type</th><th>Date</th><th>Engagement</th></tr></thead>
+        <tbody>
+        {% for c in org.communications|sort(attribute='communication_date', reverse=true) if c.communication_type in ['Email', 'Newsletter'] and c.status in ['Opened', 'Clicked'] %}
+          <tr>
+            <td><strong>{{ c.subject or 'Institutional update' }}</strong></td>
+            <td class="small">{{ 'Annual report' if 'annual' in (c.subject or '')|lower or 'report' in (c.subject or '')|lower else ('Year-End Appeal' if 'year' in (c.subject or '')|lower or 'appeal' in (c.subject or '')|lower else 'Impact update') }}</td>
+            <td class="small">{{ c.communication_date | fdate }}</td>
+            <td class="small">{{ c.status }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4"><div class="empty-state">No simulated email engagement recorded.</div></td></tr>
         {% endfor %}
         </tbody>
       </table>

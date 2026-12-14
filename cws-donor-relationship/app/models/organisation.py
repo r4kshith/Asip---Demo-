@@ -1,7 +1,14 @@
 from datetime import datetime
 from app.extensions import db
+from app.models.donor import Interest
 
 ORGANISATION_TYPES = ["Foundation", "Trust", "Corporate", "CSR", "Institution", "Other"]
+
+organisation_interest = db.Table(
+    "organisation_interest",
+    db.Column("organisation_id", db.Integer, db.ForeignKey("organisation.id"), primary_key=True),
+    db.Column("interest_id", db.Integer, db.ForeignKey("interest.id"), primary_key=True),
+)
 
 
 class Organisation(db.Model):
@@ -16,6 +23,7 @@ class Organisation(db.Model):
     city = db.Column(db.String(80))
 
     acquisition_source = db.Column(db.String(120))
+    acquisition_date = db.Column(db.Date)
     relationship_status = db.Column(db.String(40), default="New")
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -34,6 +42,7 @@ class Organisation(db.Model):
                                          foreign_keys="EventAttendance.organisation_id")
     suggested_actions = db.relationship("SuggestedAction", backref="organisation", lazy="dynamic",
                                          foreign_keys="SuggestedAction.organisation_id")
+    interests = db.relationship(Interest, secondary=organisation_interest, backref="organisations")
 
     @property
     def total_funding(self):

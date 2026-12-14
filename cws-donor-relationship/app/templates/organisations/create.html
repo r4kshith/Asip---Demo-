@@ -25,7 +25,7 @@
       <div class="form-group">
         <label for="relationship_status">Relationship status</label>
         <select id="relationship_status" name="relationship_status">
-          {% for s in ["New", "Active", "Lapsed", "Major Donor", "Prospect"] %}
+          {% for s in ["New", "Active", "Lapsed", "Prospect"] %}
             <option value="{{ s }}">{{ s }}</option>
           {% endfor %}
         </select>
@@ -57,6 +57,10 @@
     <div class="form-group">
       <label for="acquisition_source">Acquisition source</label>
       <input type="text" id="acquisition_source" name="acquisition_source" value="{{ form.get('acquisition_source','') }}">
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="acquisition_date">Acquisition date</label><input type="date" id="acquisition_date" name="acquisition_date" value="{{ form.get('acquisition_date','') }}"></div>
+      <div class="form-group"><label>Interests</label><div class="interest-chip-row">{% for interest in available_interests %}<label class="checkbox-chip"><input type="checkbox" name="interests" value="{{ interest.id }}"> {{ interest.name }}</label>{% endfor %}</div></div>
     </div>
 
     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save organisation</button>

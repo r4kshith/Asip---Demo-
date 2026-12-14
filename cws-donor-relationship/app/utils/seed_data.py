@@ -106,25 +106,28 @@ def seed_events():
 
 def seed_organisations(interests):
     orgs_def = [
-        ("ABC Foundation", "Foundation", "Rahul Mehta", "Programme Director", "Referral"),
-        ("Nilgiri Corporate Trust", "Trust", "Sunita Rao", "Trustee", "Website Donation Form"),
-        ("Greenleaf CSR Initiatives", "CSR", "Vikram Nair", "CSR Head", "Corporate Volunteering Day"),
-        ("Bengaluru Institute of Sciences", "Institution", "Dr. Kavita Iyer", "Dean of Research", "Referral"),
-        ("Wildstream Corporate Pvt Ltd", "Corporate", "Anil Kapoor", "Sustainability Manager", "Corporate Volunteering Day"),
-        ("Sahyadri Trust", "Trust", "Meena Joshi", "Managing Trustee", "Newsletter Signup"),
-        ("Horizon Foundation", "Foundation", "Arvind Bhatt", "Programme Officer", "Website Donation Form"),
-        ("EverGreen CSR Council", "CSR", "Priyanka Menon", "CSR Lead", "Corporate Volunteering Day"),
+        ("ABC Foundation", "Foundation", "Rahul Mehta", "Programme Director", "Referral from a conservation partner", -520, ["Tiger Conservation", "Habitat Protection"]),
+        ("Nilgiri Corporate Trust", "Trust", "Sunita Rao", "Trustee", "Grant application", -540, ["Elephant Conservation", "Habitat Protection"]),
+        ("Greenleaf CSR Initiatives", "CSR", "Vikram Nair", "CSR Head", "CSR outreach meeting", -530, ["Education", "Wildlife Rescue"]),
+        ("Bengaluru Institute of Sciences", "Institution", "Dr. Kavita Iyer", "Dean of Research", "Research partnership referral", -560, ["Tiger Conservation", "Education"]),
+        ("Wildstream Corporate Pvt Ltd", "Corporate", "Anil Kapoor", "Sustainability Manager", "Corporate volunteering introduction", -550, ["Habitat Protection", "Human-Wildlife Conflict"]),
+        ("Sahyadri Trust", "Trust", "Meena Joshi", "Managing Trustee", "Referral from a conservation partner", -525, ["Wildlife Rescue", "Habitat Protection"]),
+        ("Horizon Foundation", "Foundation", "Arvind Bhatt", "Programme Officer", "Grant application", -570, ["Education", "Human-Wildlife Conflict"]),
+        ("EverGreen CSR Council", "CSR", "Priyanka Menon", "CSR Lead", "CSR outreach meeting", -515, ["Elephant Conservation", "Education"]),
     ]
     orgs = []
-    for name, otype, contact_name, designation, source in orgs_def:
+    interest_by_name = {interest.name: interest for interest in interests}
+    for name, otype, contact_name, designation, source, acquisition_offset, interest_names in orgs_def:
         o = Organisation(
             name=name, organisation_type=otype, website=f"https://www.{name.split()[0].lower()}.org",
             email=f"info@{name.split()[0].lower()}.org", phone=f"080-4{random.randint(100000,999999)}",
             city=random.choice(CITIES), acquisition_source=source,
-            relationship_status=random.choice(["Active", "Active", "New", "Major Donor"]),
+            acquisition_date=_d(acquisition_offset),
+            relationship_status=random.choice(["Active", "Active", "New", "Prospect"]),
         )
         db.session.add(o)
         db.session.flush()
+        o.interests = [interest_by_name[name] for name in interest_names]
 
         contact = OrganisationContact(
             organisation_id=o.id, name=contact_name, designation=designation,
@@ -413,6 +416,12 @@ def seed_communications(donors, orgs, hero):
     add(org=next(o for o in orgs if o.name == "ABC Foundation"), ctype="Email",
         subject="Grant Reporting Reminder", summary="Reminder about upcoming reporting deadline",
         days_ago=5, direction="Outbound", status="Sent")
+    add(org=orgs[1], ctype="Email", subject="Annual Conservation Report",
+        summary="Annual report shared with institutional partner", days_ago=150, status="Opened")
+    add(org=orgs[2], ctype="Email", subject="Wildlife Rescue Impact Update",
+        summary="Programme impact update shared with CSR partner", days_ago=80, status="Clicked")
+    add(org=orgs[3], ctype="Email", subject="Year-End Appeal: Protecting Forest Habitats",
+        summary="Year-end campaign email shared with research institution", days_ago=40, status="Opened")
 
     all_people = [(d, None) for d in donors] + [(None, o) for o in orgs]
     subjects = [
@@ -561,6 +570,7 @@ def seed_suggested_actions(donors, orgs, hero):
 def run_seed_if_needed():
     """Populate the database with dummy sample data if it is currently empty."""
     if IndividualDonor.query.count() > 0:
+        _refresh_organisation_relationship_data()
         return
 
     interests = seed_interests()
@@ -579,3 +589,41 @@ def run_seed_if_needed():
 
     db.session.commit()
     print("CWS prototype database seeded with sample data.")
+
+
+def _refresh_organisation_relationship_data():
+    """Keep the current prototype database aligned with the organisation seed records."""
+    profiles = {
+        "ABC Foundation": ("Referral from a conservation partner", -520, ["Tiger Conservation", "Habitat Protection"]),
+        "Nilgiri Corporate Trust": ("Grant application", -540, ["Elephant Conservation", "Habitat Protection"]),
+        "Greenleaf CSR Initiatives": ("CSR outreach meeting", -530, ["Education", "Wildlife Rescue"]),
+        "Bengaluru Institute of Sciences": ("Research partnership referral", -560, ["Tiger Conservation", "Education"]),
+        "Wildstream Corporate Pvt Ltd": ("Corporate volunteering introduction", -550, ["Habitat Protection", "Human-Wildlife Conflict"]),
+        "Sahyadri Trust": ("Referral from a conservation partner", -525, ["Wildlife Rescue", "Habitat Protection"]),
+        "Horizon Foundation": ("Grant application", -570, ["Education", "Human-Wildlife Conflict"]),
+        "EverGreen CSR Council": ("CSR outreach meeting", -515, ["Elephant Conservation", "Education"]),
+    }
+    interest_by_name = {interest.name: interest for interest in Interest.query.all()}
+    for org in Organisation.query.all():
+        if org.relationship_status == "Major Donor":
+            org.relationship_status = "Active"
+        profile = profiles.get(org.name)
+        if profile:
+            source, acquisition_offset, interest_names = profile
+            org.acquisition_source = source
+            org.acquisition_date = _d(acquisition_offset)
+            org.interests = [interest_by_name[name] for name in interest_names if name in interest_by_name]
+    campaign_messages = [
+        ("Nilgiri Corporate Trust", "Annual Conservation Report", "Annual report", -150, "Opened"),
+        ("Greenleaf CSR Initiatives", "Wildlife Rescue Impact Update", "Programme impact update", -80, "Clicked"),
+        ("Bengaluru Institute of Sciences", "Year-End Appeal: Protecting Forest Habitats", "Year-end campaign email", -40, "Opened"),
+    ]
+    for org_name, subject, summary, offset, status in campaign_messages:
+        org = Organisation.query.filter_by(name=org_name).first()
+        if org and not Communication.query.filter_by(organisation_id=org.id, subject=subject).first():
+            db.session.add(Communication(
+                organisation_id=org.id, communication_type="Email", subject=subject,
+                content_summary=summary, communication_date=_d(offset),
+                direction="Outbound", status=status,
+            ))
+    db.session.commit()

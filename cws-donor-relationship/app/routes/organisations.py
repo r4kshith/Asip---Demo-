@@ -1,7 +1,8 @@
+from datetime import date
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 
 from app.extensions import db
-from app.models import Organisation, ORGANISATION_TYPES, SuggestedAction
+from app.models import Organisation, ORGANISATION_TYPES, SuggestedAction, Interest
 from app.services.donor_service import filter_organisations
 from app.services.timeline_service import build_organisation_timeline
 from app.services import recommendation_service
@@ -12,7 +13,7 @@ bp = Blueprint("organisations", __name__, url_prefix="/organisations")
 @bp.route("/")
 def index():
     orgs = filter_organisations(request.args)
-    statuses = ["New", "Active", "Lapsed", "Major Donor", "Prospect"]
+    statuses = ["New", "Active", "Lapsed", "Prospect"]
     return render_template(
         "organisations/index.html", organisations=orgs, org_types=ORGANISATION_TYPES,
         statuses=statuses,
@@ -33,18 +34,20 @@ def create():
             phone=request.form.get("phone", "").strip(),
             city=request.form.get("city", "").strip(),
             acquisition_source=request.form.get("acquisition_source", "").strip(),
+            acquisition_date=date.fromisoformat(request.form["acquisition_date"]) if request.form.get("acquisition_date") else None,
             relationship_status=request.form.get("relationship_status", "New"),
         )
+        org.interests = Interest.query.filter(Interest.id.in_(request.form.getlist("interests"))).all()
         if not org.name:
             flash("Organisation name is required.", "error")
-            return render_template("organisations/create.html", org_types=ORGANISATION_TYPES, form=request.form)
+            return render_template("organisations/create.html", org_types=ORGANISATION_TYPES, form=request.form, available_interests=Interest.query.order_by(Interest.name).all())
 
         db.session.add(org)
         db.session.commit()
         flash(f"{org.name} was added.", "success")
         return redirect(url_for("organisations.profile", org_id=org.id))
 
-    return render_template("organisations/create.html", org_types=ORGANISATION_TYPES, form={})
+    return render_template("organisations/create.html", org_types=ORGANISATION_TYPES, form={}, available_interests=Interest.query.order_by(Interest.name).all())
 
 
 @bp.route("/<int:org_id>")
@@ -71,11 +74,13 @@ def edit(org_id):
         org.phone = request.form.get("phone", "").strip()
         org.city = request.form.get("city", "").strip()
         org.acquisition_source = request.form.get("acquisition_source", "").strip()
+        org.acquisition_date = date.fromisoformat(request.form["acquisition_date"]) if request.form.get("acquisition_date") else None
+        org.interests = Interest.query.filter(Interest.id.in_(request.form.getlist("interests"))).all()
         org.relationship_status = request.form.get("relationship_status", org.relationship_status)
         db.session.commit()
         flash(f"{org.name} was updated.", "success")
         return redirect(url_for("organisations.profile", org_id=org.id))
-    return render_template("organisations/edit.html", org=org, org_types=ORGANISATION_TYPES)
+    return render_template("organisations/edit.html", org=org, org_types=ORGANISATION_TYPES, available_interests=Interest.query.order_by(Interest.name).all())
 
 
 @bp.route("/<int:org_id>/suggestions/<action_type>", methods=["POST"])
